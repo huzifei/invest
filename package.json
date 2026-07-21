@@ -1,0 +1,21 @@
+{
+  "name": "invest-expert",
+  "private": true,
+  "version": "0.1.0",
+  "description": "跨端市场投资专家：基本面分析 + K线情绪分析 + 自选股监控 + IMA 资料库",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix web install",
+    "dev:web": "npm --prefix web run dev",
+    "dev:server": "npm --prefix server run dev",
+    "dev": "concurrently -k -n web,server -c blue,green \"npm:dev:web\" \"npm:dev:server\"",
+    "build": "npm --prefix web run build",
+    "start": "npm --prefix server run start",
+    "test:engines": "npm --prefix web run test:engines"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "dependencies": {
+    "@types/node": "^22.20.1"
+  }
+}

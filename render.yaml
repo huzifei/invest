@@ -1,0 +1,39 @@
+# Render 一键部署：把本仓库连到 Render 后，平台按此文件自动构建并启动。
+# 后端（API）部署在 Render；前端静态资源也在此一并构建（供 Render 域名同源访问作为兜底），
+# 但生产前端建议托管到 Cloudflare Pages（见 README「方案B 部署清单」）。
+services:
+  - type: web
+    name: invest-expert
+    runtime: node
+    plan: free
+    rootDir: server
+    # 1) 安装后端依赖  2) 安装前端依赖  3) 构建前端到 web/dist
+    buildCommand: npm install && npm --prefix ../web install && npm --prefix ../web run build
+    startCommand: node node_modules/tsx/dist/cli.mjs src/index.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # —— 同步后端：local（默认，文件存储）/ supabase（云端永久存储）——
+      - key: SYNC_BACKEND
+        value: local
+      # 自选股价格监控轮询间隔（毫秒）
+      - key: POLL_INTERVAL_MS
+        value: "30000"
+      # 允许的前端跨域域名（逗号分隔）。部署到 Cloudflare Pages 后建议填 Pages 地址，
+      # 例如：https://invest-expert.pages.dev ；留空则放开全部来源。
+      - key: CORS_ORIGIN
+        sync: false
+      # —— 对接真实 IMA 资料库（可选，凭证缺失时优雅降级）——
+      # - key: IMA_API_BASE
+      #   value: https://your-ima-api
+      # - key: IMA_TOKEN
+      #   value: your-token
+      # —— 切换到 Supabase 云端同步（可选，见 README + supabase/schema.sql）——
+      # 取消下面三行注释、并把 SYNC_BACKEND 改为 supabase：
+      # - key: SYNC_BACKEND
+      #   value: supabase
+      # - key: SUPABASE_URL
+      #   value: https://xxxx.supabase.co
+      # - key: SUPABASE_ANON_KEY
+      #   value: eyJ...
